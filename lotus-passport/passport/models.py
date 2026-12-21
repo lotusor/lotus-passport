@@ -20,7 +20,7 @@ from django.db import models
 
 from . import crypto
 
-SUPPORTED_PROVIDERS = ("github", "wechat", "qq")
+SUPPORTED_PROVIDERS = ("github", "wechat", "qq", "emoera")
 
 
 class PassportUserManager(BaseUserManager):

@@ -329,15 +329,18 @@ class OAuthLoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         challenge, challenge_method = pair
+        oidc = prov.prepare_oidc() if getattr(prov, "uses_oidc", False) else None
         state = OAuthStateStore().save(
             provider,
             redirect_uri,
             code_challenge=challenge or None,
             code_challenge_method=challenge_method or None,
+            oidc=oidc or None,
         )
-        return JsonResponse(
-            {"authorize_url": prov.get_authorize_url(state)}, status=200
+        authorize_url = (
+            prov.get_authorize_url(state, oidc) if oidc else prov.get_authorize_url(state)
         )
+        return JsonResponse({"authorize_url": authorize_url}, status=200)
 
     def _validate_redirect(self, request) -> str | None:
         """Return the validated redirect_uri, or None if it must be rejected.
@@ -390,9 +393,14 @@ class OAuthCallbackView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        oidc = stored.get("oidc") if isinstance(stored.get("oidc"), dict) else None
         try:
-            raw_token, expires_at = prov.exchange_code(code)
-            identity = prov.fetch_identity(raw_token)
+            if oidc:
+                raw_token, expires_at = prov.exchange_code(code, oidc)
+                identity = prov.fetch_identity(raw_token, oidc)
+            else:
+                raw_token, expires_at = prov.exchange_code(code)
+                identity = prov.fetch_identity(raw_token)
         except Exception as exc:  # noqa: BLE001
             record_login_failure(request=request, reason="provider_comm")
             return Response(
@@ -715,15 +723,18 @@ class OAuthBindView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         prov = get_provider(provider)
+        oidc = prov.prepare_oidc() if getattr(prov, "uses_oidc", False) else None
         state = OAuthStateStore().save(
             provider,
             redirect_uri,
             link_mode=True,
             passport_id=str(request.user.passport_id),
+            oidc=oidc or None,
         )
-        return Response(
-            {"authorize_url": prov.get_authorize_url(state)}, status=status.HTTP_200_OK
+        authorize_url = (
+            prov.get_authorize_url(state, oidc) if oidc else prov.get_authorize_url(state)
         )
+        return Response({"authorize_url": authorize_url}, status=status.HTTP_200_OK)
 
     def _validate_redirect(self, request) -> str | None:
         redirect_uri = request.GET.get("redirect_uri", "")

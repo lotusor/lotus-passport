@@ -45,10 +45,34 @@ function CallbackInner() {
       }
 
       const code = params.get('code');
+      const state = params.get('state');
+      const providerError = params.get('error');
       const hash = window.location.hash;
 
       try {
-        if (code) {
+        if (providerError) {
+          throw new ApiException(400, providerError, `第三方登录返回错误：${providerError}`);
+        }
+        if (code && state) {
+          // 第三方 OIDC（E时代通行证）直接回跳到前端 /auth/callback：把 code+state
+          // 交给护照后端完成换票（code_verifier/nonce 保存在后端 state 中）。
+          mark('解析第三方授权码', 'ok');
+          mark('验证 OIDC 令牌', 'run');
+          takeVerifier();
+          const qs = new URLSearchParams({ code, state, response_mode: 'json' });
+          const res = await api<TokenPair | { status: 'bound'; provider: string }>(
+            `/oauth/emoera/callback/?${qs}`,
+            { auth: false },
+          );
+          if ('status' in res && res.status === 'bound') {
+            window.history.replaceState(null, '', window.location.pathname);
+            push('success', '绑定成功', 'E时代通行证已关联到当前账户');
+            router.replace('/account/connections');
+            return;
+          }
+          setTokens(res as TokenPair);
+          mark('验证 OIDC 令牌', 'ok');
+        } else if (code) {
           mark('解析授权码', 'ok');
           mark('PKCE 换取令牌', 'run');
           const verifier = takeVerifier();

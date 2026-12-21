@@ -12,7 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { fmtRelative, PROVIDER_LABELS } from '@/lib/format';
 import type { OAuthAccountRow, PasswordStatus, Provider } from '@/lib/types';
 
-const PROVIDERS: Provider[] = ['github', 'qq', 'wechat'];
+const PROVIDERS: Provider[] = ['github', 'qq', 'wechat', 'emoera'];
 
 export default function ConnectionsPage() {
   const { bindProvider } = useAuth();
@@ -152,10 +152,6 @@ export default function ConnectionsPage() {
             })}
           </div>
 
-          <p className="notice mt-5">
-            <IconAlert />
-            第三方通道是否可用取决于服务端凭据配置；微信通道未配置时会提示「当前功能开发中」。
-          </p>
           {lastMethodWarning && (
             <p className="notice notice--red mt-4">
               <IconAlert />

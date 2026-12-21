@@ -263,10 +263,21 @@ export const IconWechat = (p: P) => (
   </svg>
 );
 
+/* E时代通行证：取 account.emoera.com favicon 的圆角 E 轮廓，重绘为与其余品牌图标一致的 currentColor 极简标记 */
+export const IconEmoera = (p: P) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...p}>
+    <rect x="4" y="3" width="4.8" height="18" rx="1.8" />
+    <rect x="4" y="3" width="16" height="4.6" rx="1.8" />
+    <rect x="4" y="9.7" width="12.4" height="4.6" rx="1.8" />
+    <rect x="4" y="16.4" width="16" height="4.6" rx="1.8" />
+  </svg>
+);
+
 export const PROVIDER_ICONS = {
   github: IconGithub,
   qq: IconQQ,
   wechat: IconWechat,
+  emoera: IconEmoera,
 } as const;
 
 export const DEVICE_ICONS = {

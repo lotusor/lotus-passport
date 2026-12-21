@@ -380,6 +380,16 @@ OAUTH_PROVIDERS = {
         "client_id": env("QQ_CLIENT_ID", ""),
         "client_secret": env("QQ_CLIENT_SECRET", ""),
     },
+    # E时代通行证（OIDC，account.emoera.com）。redirect_uri 必须与 E时代控制台
+    # 登记的「回调地址」完全一致，且该地址落在护照前端的 /auth/callback 路由上
+    # （浏览器被 E时代 重定向到前端，再由前端把 code+state 交给后端完成换取）。
+    "emoera": {
+        "client_id": env("EMOERA_CLIENT_ID", ""),
+        "client_secret": env("EMOERA_CLIENT_SECRET", ""),
+        "redirect_uri": env(
+            "EMOERA_REDIRECT_URI", "http://localhost:8081/auth/callback"
+        ),
+    },
 }
 
 # Allow-list of post-login redirect_uri values (open-redirect mitigation, A-11).

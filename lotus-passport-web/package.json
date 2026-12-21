@@ -4,7 +4,7 @@
   "private": true,
   "description": "Lotus Passport — liquid-glass identity terminal (Next.js 14 App Router)",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit"

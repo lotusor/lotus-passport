@@ -1,4 +1,4 @@
-export type Provider = 'github' | 'qq' | 'wechat';
+export type Provider = 'github' | 'qq' | 'wechat' | 'emoera';
 
 export interface UserInfo {
   passport_user_id: string;

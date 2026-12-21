@@ -1,6 +1,6 @@
 # Lotus Passport — 统一认证中枢
 
-独立的**身份认证中心**：聚合微信 / QQ / GitHub 的 OAuth，签发统一的 JWT，
+独立的**身份认证中心**：聚合微信 / QQ / GitHub / E时代通行证（OIDC）的 OAuth，签发统一的 JWT，
 只做**身份认证**，不做业务权限。接入方（如 E-algo rank）用 JWT 里的
 `passport_user_id` 在自己的库里关联用户。
 
@@ -235,6 +235,12 @@ SPA /login
 - **微信 / QQ**：开放平台通常**要求 HTTPS 回调**且需在后台登记可信域名；
   本地 `localhost` 一般不被接受，需在平台配置测试域名或走内网穿透到 HTTPS。
   `WeChatProvider` 优先用 `unionid` 作为 `provider_user_id`（跨应用统一）。
+- **E时代通行证（emoera，OIDC）**：`EMOERA_CLIENT_ID` / `EMOERA_CLIENT_SECRET` /
+  `EMOERA_REDIRECT_URI`。它与上面三家不同：登记的回调落在**护照前端的 `/auth/callback`**
+  （必须与控制台登记值完全一致，本地默认 `http://localhost:8081/auth/callback`，
+  前端需跑 `npm run dev -- -p 8081`）。浏览器带着 `?code&state` 回到前端后，由前端回调页
+  调 `GET /api/v1/oauth/emoera/callback/?code&state&response_mode=json` 完成换取；
+  后端负责 S256 PKCE、nonce、RS256 ID Token（JWKS 验签）与 UserInfo `sub` 核对。
 - **生产**：务必 `DEBUG=False`、`ENABLE_DEV_LOGIN` 关掉、用 PostgreSQL、
   配 `CORS_ALLOWED_ORIGINS` 与真实 `ALLOWED_HOSTS`、`JWT_SIGNING_KEY`/`TOKEN_ENCRYPTION_KEY`
   用强随机值（`./manage.py generate_keys`）。

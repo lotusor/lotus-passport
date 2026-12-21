@@ -178,6 +178,7 @@ class OAuthStateStore:
         passport_id: str | None = None,
         code_challenge: str | None = None,
         code_challenge_method: str | None = None,
+        oidc: dict[str, Any] | None = None,
     ) -> str:
         state = uuid.uuid4().hex + uuid.uuid4().hex[:8]
         payload = json.dumps(
@@ -188,6 +189,9 @@ class OAuthStateStore:
                 "passport_id": passport_id,
                 "code_challenge": code_challenge,
                 "code_challenge_method": code_challenge_method,
+                # OIDC 登录的逐次机密（code_verifier / nonce / challenge），
+                # 只在服务端 state 里存，不暴露给浏览器。
+                "oidc": oidc,
             }
         )
         self.client.setex(f"{self.PREFIX}{state}", self.TTL, payload)

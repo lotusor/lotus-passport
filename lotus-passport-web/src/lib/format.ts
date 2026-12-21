@@ -46,6 +46,7 @@ export const PROVIDER_LABELS: Record<Provider, string> = {
   github: 'GitHub',
   qq: 'QQ',
   wechat: '微信',
+  emoera: 'E时代通行证',
 };
 
 export const DEVICE_TYPE_LABELS: Record<string, string> = {

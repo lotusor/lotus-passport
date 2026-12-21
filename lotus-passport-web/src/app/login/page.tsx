@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { GlassPanel } from '@/components/glass';
 import { HCaptcha } from '@/components/hcaptcha';
-import { IconAlert, IconGithub, IconQQ, IconSpinner, IconWechat } from '@/components/icons';
+import { IconAlert, IconEmoera, IconGithub, IconQQ, IconSpinner, IconWechat } from '@/components/icons';
 import { Modal } from '@/components/modal';
 import { MrzSample } from '@/components/mrz';
 import { PasswordField, TextField } from '@/components/field';
@@ -393,6 +393,10 @@ function LoginInner() {
             <button type="button" className="oauth-btn" disabled={oauthBusy !== null} onClick={() => onOAuth('wechat')}>
               {oauthBusy === 'wechat' ? <IconSpinner width={22} height={22} /> : <IconWechat />}
               微信
+            </button>
+            <button type="button" className="oauth-btn" disabled={oauthBusy !== null} onClick={() => onOAuth('emoera')}>
+              {oauthBusy === 'emoera' ? <IconSpinner width={22} height={22} /> : <IconEmoera />}
+              E时代通行证
             </button>
           </div>
 

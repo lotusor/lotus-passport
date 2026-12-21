@@ -3,11 +3,11 @@
 [![CI](https://github.com/lotusor/lotus-passport/actions/workflows/ci.yml/badge.svg)](https://github.com/lotusor/lotus-passport/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Lotus Passport 是一个独立的统一身份认证中心：把 GitHub / QQ / 微信等第三方登录聚合为统一身份，向接入方签发可离线验证的 RS256 JWT。它只负责认证，不承载业务权限；接入方用 JWT 中的 `passport_user_id` 关联自己的用户。
+Lotus Passport 是一个独立的统一身份认证中心：把 GitHub / QQ / 微信 / E时代通行证 等第三方登录聚合为统一身份，向接入方签发可离线验证的 RS256 JWT。它只负责认证，不承载业务权限；接入方用 JWT 中的 `passport_user_id` 关联自己的用户。
 
 ## 功能
 
-- OAuth 登录与账号绑定：GitHub、QQ、微信
+- OAuth 登录与账号绑定：GitHub、QQ、微信、E时代通行证（OIDC：PKCE + RS256 ID Token + JWKS）
 - 授权码 + PKCE（OAuth 2.1 风格），令牌不经过 URL fragment
 - RS256 签名 + JWKS 公钥分发 + 多 `kid` 密钥轮换
 - 密码登录、邮箱验证码、密码找回、登录设备与会话管理

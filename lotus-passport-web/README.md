@@ -23,6 +23,11 @@ npm run dev                  # http://localhost:3000
 开发环境下后端 `ENABLE_DEV_LOGIN` 默认开启，登录页会出现 **DEV 模拟登录** 区块，
 可走完整 `登录 → PKCE 授权码 → JWT → userinfo` 链路。
 
+> **E时代通行证登录**：该 provider 登记的回调地址是前端 `/auth/callback`
+> （本地联调为 `http://localhost:8081/auth/callback`），需把前端跑在 8081：
+> `npm run dev -- -p 8081`（默认端口仍是 3000）。E时代重定向回 `/auth/callback?code&state`
+> 后，回调页会调后端 `/api/v1/oauth/emoera/callback/?...&response_mode=json` 完成换票。
+
 ## 功能分区
 
 | 路由 | 分区 | 对齐端点 |
