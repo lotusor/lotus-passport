@@ -26,6 +26,8 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
+    // 仅开发模式探测 dev 登录桩；生产构建不请求 dev/status。
+    if (process.env.NODE_ENV !== 'development') return;
     api<DevStatus>('/dev/status/', { auth: false })
       .then((s) => setDevMode(s.dev_login_enabled))
       .catch(() => setDevMode(false));

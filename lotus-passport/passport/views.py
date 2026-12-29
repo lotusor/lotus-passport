@@ -1413,6 +1413,13 @@ class PasswordLoginView(APIView):
                 {"error": {"code": 429, "message": "请求过于频繁，请稍后再试"}},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
+        # 1b) Per-IP login limit — stops password spraying across many accounts
+        #     (rotating identifiers never trip per-account lockout/captcha).
+        if not check_rate_limit(request, *settings.RATE_LIMIT_LOGIN_IP, scope="pwd-login-ip"):
+            return Response(
+                {"error": {"code": 429, "message": "请求过于频繁，请稍后再试"}},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
         # 2) Coarse per-IP edge limit — protects the server, not a single account.
         if not check_rate_limit(request, *settings.RATE_LIMIT_GLOBAL_IP, scope="ip-coarse"):
             return Response(
@@ -1960,6 +1967,11 @@ class EmailLoginView(APIView):
         if not check_rate_limit(
             request, *settings.RATE_LIMIT_LOGIN, scope="email-login", identifier=email
         ):
+            return Response(
+                {"error": {"code": 429, "message": "请求过于频繁，请稍后再试"}},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        if not check_rate_limit(request, *settings.RATE_LIMIT_LOGIN_IP, scope="email-login-ip"):
             return Response(
                 {"error": {"code": 429, "message": "请求过于频繁，请稍后再试"}},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,

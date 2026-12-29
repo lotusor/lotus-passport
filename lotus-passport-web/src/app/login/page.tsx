@@ -59,9 +59,12 @@ function LoginInner() {
     } else {
       oticket.current = sessionStorage.getItem(OTICKET_KEY) ?? '';
     }
-    api<DevStatus>('/dev/status/', { auth: false })
-      .then(setDevStatus)
-      .catch(() => setDevStatus(null));
+    // 仅开发模式探测 dev 登录桩；生产构建中死代码消除，不请求也不打包 dev/status。
+    if (process.env.NODE_ENV === 'development') {
+      api<DevStatus>('/dev/status/', { auth: false })
+        .then(setDevStatus)
+        .catch(() => setDevStatus(null));
+    }
   }, [params]);
 
   useEffect(() => {

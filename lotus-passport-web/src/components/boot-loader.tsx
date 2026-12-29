@@ -14,7 +14,7 @@ interface ScriptLine {
   label: string;
   hold: number;
   detail?: string;
-  probe?: 'health' | 'dev';
+  probe?: 'health' | 'policy';
 }
 
 const SCRIPT: ScriptLine[] = [
@@ -23,7 +23,7 @@ const SCRIPT: ScriptLine[] = [
   { label: '> RS256 keyring', hold: 110, detail: 'KID ACTIVE' },
   { label: '> device trust gate', hold: 110, detail: 'ARMED' },
   { label: '> backend handshake', hold: 0, probe: 'health' },
-  { label: '> session policy', hold: 100, probe: 'dev' },
+  { label: '> session policy', hold: 100, probe: 'policy' },
   { label: '> rendering liquid glass', hold: 160 },
 ];
 
@@ -51,9 +51,8 @@ async function probe(path: string): Promise<{ ok: boolean; detail: string }> {
   try {
     const res = await fetch(path, { signal: ctl.signal, cache: 'no-store' });
     if (!res.ok) return { ok: false, detail: `HTTP ${res.status}` };
-    if (path.includes('dev/status')) {
-      const data = await res.json();
-      return { ok: true, detail: data.dev_login_enabled ? 'DEV STUB ON' : 'PROD MODE' };
+    if (path.includes('passport-configuration')) {
+      return { ok: true, detail: 'POLICY OK' };
     }
     return { ok: true, detail: 'HTTP 200' };
   } catch {
@@ -65,7 +64,7 @@ async function probe(path: string): Promise<{ ok: boolean; detail: string }> {
 
 interface ProbeState {
   health?: { ok: boolean; detail: string };
-  dev?: { ok: boolean; detail: string };
+  policy?: { ok: boolean; detail: string };
 }
 
 export function BootLoader() {
@@ -109,8 +108,8 @@ export function BootLoader() {
       probesRef.current = { ...probesRef.current, health: r };
       setProbes(probesRef.current);
     });
-    probe('/api/v1/dev/status/').then((r) => {
-      probesRef.current = { ...probesRef.current, dev: r };
+    probe('/.well-known/passport-configuration').then((r) => {
+      probesRef.current = { ...probesRef.current, policy: r };
       setProbes(probesRef.current);
     });
 

@@ -38,8 +38,8 @@ services:
     # Host 网络：连裸机 PG/Redis (127.0.0.1)；nginx 也走 host → 反代 127.0.0.1:8000。
     network_mode: "host"
     healthcheck:
-      # dev_status 始终可读（返回配置，无越权），作为安全存活探针。
-      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/dev/status/').status==200 else 1)"]
+      # /api/v1/health/ 为最小健康探针（已在 SECURE_REDIRECT_EXEMPT 放行 HTTP 探针）。
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/').status==200 else 1)"]
       interval: 10s
       timeout: 5s
       retries: 10

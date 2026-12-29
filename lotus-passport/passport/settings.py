@@ -423,6 +423,13 @@ TOKEN_REVOCATION_ENABLED = env_bool("TOKEN_REVOCATION_ENABLED", True)
 
 # Rate limit applied to sensitive endpoints (login / callback).
 RATE_LIMIT_LOGIN = (20, 60)       # 20 requests / 60s per account (identifier dimension)
+# Per-IP login-specific limit (password-spraying defence): rotating fake
+# identifiers bypass per-account lockout/captcha, so cap login attempts per
+# source IP independently of the coarse all-endpoint IP bucket.
+RATE_LIMIT_LOGIN_IP = (
+    int(env("RATE_LIMIT_LOGIN_IP_LIMIT", "30")),
+    int(env("RATE_LIMIT_LOGIN_IP_WINDOW", "60")),
+)
 RATE_LIMIT_CALLBACK = (30, 60)
 # Coarse, IP-only edge limit — protects the server from a single source
 # hammering many accounts. NOT an account-protection control (see §一 of the
@@ -531,10 +538,10 @@ if not DEBUG and not TESTING:
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
 
     # Internal health probe: the Docker healthcheck hits
-    # http://127.0.0.1:8000/api/v1/dev/status/ over plain HTTP. Exempt it from
+    # http://127.0.0.1:8000/api/v1/health/ over plain HTTP. Exempt it from
     # the HTTP->HTTPS redirect so the probe gets 200 (not 301) and the container
     # reports healthy. No auth/secret is exposed by this endpoint.
-    SECURE_REDIRECT_EXEMPT = ["api/v1/dev/status/", "/api/v1/dev/status/"]
+    SECURE_REDIRECT_EXEMPT = ["api/v1/health/", "/api/v1/health/"]
 
     # HSTS: browsers must use HTTPS for a year (incl. subdomains). nginx also
     # sends this header on the 443 block; this is the Django-side backup.

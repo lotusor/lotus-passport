@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, re_path
 
 from passport import dev_views, views
@@ -149,13 +150,23 @@ urlpatterns = [
         views.passport_configuration,
         name="passport-configuration",
     ),
-    # Dev stub endpoints. The routes are always mounted, but DevLoginView's
-    # _guard() returns 404 unless settings.ENABLE_DEV_LOGIN is True (defaults to
-    # DEBUG), so a production build with DEBUG=False silently 404s. dev_status is
-    # always readable — it only reports config, no secrets, no auth bypass.
+    # Dev stub endpoints. Both views run _guard() and return 404 unless
+    # settings.ENABLE_DEV_LOGIN is True (defaults to DEBUG), so production
+    # exposes neither dev login nor the dev/status config probe.
     path("api/v1/dev/status/", dev_views.dev_status, name="dev-status"),
     path("api/v1/dev/login/", dev_views.DevLoginView.as_view(), name="dev-login"),
 ]
+
+
+def _json_not_found(request, exception=None):
+    """API 404 统一返回 JSON，替代 Django 默认 HTML Not Found 页（隐藏框架模板指纹）。"""
+    return JsonResponse(
+        {"error": {"code": 404, "message": "接口或资源不存在"}},
+        status=404,
+    )
+
+
+handler404 = _json_not_found
 
 # 用户上传媒体（头像等）：开发期与生产都由 Django 直吐 /media/。
 # 生产下 Nginx 在 passport.eacm.cn 反代 /media/，并挂载共享 media 卷做持久化；

@@ -4,11 +4,12 @@ Development-only endpoints.
 These exist so the SPA can exercise the full login → JWT → userinfo loop
 without registering real WeChat / QQ / GitHub OAuth applications.
 
-The routes are always mounted in ``passport/urls.py``, but every view here
-hard-fails with 404 at request time unless ``settings.ENABLE_DEV_LOGIN`` is
-True (defaults to DEBUG). That gate — not the route's mere existence — is what
-keeps a stub login from being reachable in production, because a production
-build with DEBUG=False makes ``ENABLE_DEV_LOGIN`` default to False.
+The routes are always mounted in ``passport/urls.py``, but every endpoint here
+(including ``dev_status``) hard-fails with 404 at request time unless
+``settings.ENABLE_DEV_LOGIN`` is True (defaults to DEBUG). That gate — not the
+route's mere existence — is what keeps dev tooling from being reachable in
+production, because a production build with DEBUG=False makes
+``ENABLE_DEV_LOGIN`` default to False.
 """
 from __future__ import annotations
 
@@ -160,9 +161,10 @@ class DevLoginView(APIView):
 def dev_status(request):
     """Tiny probe so the SPA can decide whether to show the 'dev login' button.
 
-    Always reachable (it only reports config — no secrets, no auth bypass), so
-    the frontend can detect dev mode without guessing.
+    Only reachable when ENABLE_DEV_LOGIN is True (dev); production returns 404
+    so internal feature/config flags are not exposed anonymously.
     """
+    _guard()
     enabled = bool(settings.ENABLE_DEV_LOGIN)
     return JsonResponse(
         {
