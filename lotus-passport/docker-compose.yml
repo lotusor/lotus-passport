@@ -80,7 +80,7 @@ services:
     restart: unless-stopped
 
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.30.9-alpine
     depends_on:
       - web
       - frontend
